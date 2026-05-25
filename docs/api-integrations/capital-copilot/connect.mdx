@@ -33,21 +33,24 @@ You will need:
 
 1. Open the Capital Copilot integration in your Nango dashboard.
 2. Paste the **Client ID** and **Client Secret** from Step 1.
-3. **Choose scopes.** The default scope set is intentionally minimal — only `openid` is requested out of the box, which lets Nango verify the connection without revealing any user PII. You **opt in** to additional scopes as your integration needs them:
+3. **Choose scopes.** The default scope set is intentionally minimal — only `openid` is requested out of the box, which lets Nango verify the connection without revealing any user PII. You **opt in** to additional scopes as your integration needs them.
+
+    Capital Copilot uses **orthogonal** read/write scopes (AWS-IAM / Stripe-style). `read` and `write` are independent — neither implies the other. An integration that needs CRUD must request **both** scopes explicitly. This supports least-privilege patterns like write-only audit logs and blind order placement.
 
     | Scope | Grants | Add when |
     | --- | --- | --- |
     | `openid` | Stable user identifier (`sub`) only | always (default) |
     | `profile` | Name, picture, username | you need to display user info in your app |
     | `email` | Email address + verified flag | you need to email the user or reconcile by email |
-    | `read` | Read access across all resources | most read-only integrations |
-    | `write` | Write access across all resources | integrations that modify data |
-    | `episodes:read`, `episodes:write` | Episodes resource | granular episode-only access |
-    | `podcasts:read`, `podcasts:write` | Podcasts resource | granular podcast-only access |
+    | `read` | Read access across all resources. **Does NOT grant write.** | read-only dashboards, analytics, compliance reporting |
+    | `write` | Write access across all resources. **Does NOT grant read.** | write-only event ingestion, append-only logging, blind order placement |
+    | `read write` | Full CRUD across all resources | most typical app integrations |
+    | `episodes:read`, `episodes:write` | Episodes (independent — granting `:write` does NOT grant `:read`) | granular episode-only access |
+    | `podcasts:read`, `podcasts:write` | Podcasts (same independence) | granular podcast-only access |
     | `news:read` | News feed | news ingestion |
-    | `teams:read`, `teams:write` | Team data | team admin tooling |
+    | `teams:read`, `teams:write` | Team data (same independence) | team admin tooling |
 
-    Combine scopes with spaces, for example `openid read podcasts:write`.
+    Combine scopes with spaces, for example `openid read write` for a typical CRUD app or `openid news:read` for a read-only news-feed integration.
 
 ### Step 3: Authorize a connection
 
