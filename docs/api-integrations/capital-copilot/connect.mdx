@@ -1,0 +1,72 @@
+---
+title: Capital Copilot - How do I link my account?
+sidebarTitle: Capital Copilot
+---
+
+# Overview
+
+To connect a Capital Copilot account with Nango you use the standard **OAuth 2.0 authorization-code flow**. Capital Copilot is also an **OpenID Connect** provider, so the same client credentials work for SSO and for API access.
+
+You will need:
+
+1. **Client ID** – issued when you register your OAuth application with Capital Copilot.
+2. **Client Secret** – issued alongside the Client ID. Store it as a confidential credential.
+3. **Redirect URI** – Nango's callback URL, shown in the Connect UI when you configure the integration.
+
+### Prerequisites
+
+- An active Capital Copilot account at [capitalcopilot.io](https://capitalcopilot.io).
+- API access enabled for your account (contact Capital Copilot support if you don't see the OAuth Applications section).
+
+## Instructions
+
+### Step 1: Register an OAuth application with Capital Copilot
+
+1. Log in to your Capital Copilot account.
+2. Navigate to **Settings** → **OAuth Applications** → **New Application**.
+3. Set a recognizable name (for example, `Nango`).
+4. Choose **Client type: Confidential** and **Authorization grant type: Authorization code**.
+5. Paste the Nango callback URL into **Redirect URIs** (Nango shows this URL on the integration page — it usually looks like `https://api.nango.dev/oauth/callback`).
+6. Save the application. Copy the generated **Client ID** and **Client Secret** — the secret is only shown once.
+
+### Step 2: Configure the integration in Nango
+
+1. Open the Capital Copilot integration in your Nango dashboard.
+2. Paste the **Client ID** and **Client Secret** from Step 1.
+3. **Choose scopes.** The default scope set is intentionally minimal — only `openid` is requested out of the box, which lets Nango verify the connection without revealing any user PII. You **opt in** to additional scopes as your integration needs them:
+
+    | Scope | Grants | Add when |
+    | --- | --- | --- |
+    | `openid` | Stable user identifier (`sub`) only | always (default) |
+    | `profile` | Name, picture, username | you need to display user info in your app |
+    | `email` | Email address + verified flag | you need to email the user or reconcile by email |
+    | `read` | Read access across all resources | most read-only integrations |
+    | `write` | Write access across all resources | integrations that modify data |
+    | `episodes:read`, `episodes:write` | Episodes resource | granular episode-only access |
+    | `podcasts:read`, `podcasts:write` | Podcasts resource | granular podcast-only access |
+    | `news:read` | News feed | news ingestion |
+    | `teams:read`, `teams:write` | Team data | team admin tooling |
+
+    Combine scopes with spaces, for example `openid read podcasts:write`.
+
+### Step 3: Authorize a connection
+
+1. Click **Add Test Connection** → **Authorize**.
+2. You'll be redirected to Capital Copilot to sign in and approve the requested scopes.
+3. On success you'll be returned to Nango with an active connection.
+
+You are now connected to Capital Copilot. Use the Nango Proxy or SDK to call the GraphQL endpoint at `/graphql/` on behalf of the connected user.
+
+### Useful endpoints
+
+| Purpose | URL |
+| --- | --- |
+| Authorization | `https://api.capitalcopilot.io/o/authorize/` |
+| Token | `https://api.capitalcopilot.io/o/token/` |
+| Token revocation | `https://api.capitalcopilot.io/o/revoke_token/` |
+| UserInfo (OIDC) | `https://api.capitalcopilot.io/o/userinfo/` |
+| OIDC discovery | `https://api.capitalcopilot.io/.well-known/openid-configuration` |
+| JWKS | `https://api.capitalcopilot.io/.well-known/jwks.json` |
+| GraphQL | `https://api.capitalcopilot.io/graphql/` |
+
+For a staging environment, swap `api.capitalcopilot.io` for `stage-api.capitalcopilot.io`.

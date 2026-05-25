@@ -1011,6 +1011,7 @@
               "integrations/all/callrail",
               "integrations/all/canny",
               "api-integrations/candis",
+              "api-integrations/capital-copilot",
               "integrations/all/canva",
               "api-integrations/canva-mcp",
               "api-integrations/canvas-lms",

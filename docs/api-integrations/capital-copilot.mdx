@@ -1,0 +1,106 @@
+---
+title: 'Capital Copilot'
+sidebarTitle: 'Capital Copilot'
+description: 'Integrate your application with the Capital Copilot API'
+---
+
+## 🚀 Quickstart
+
+Connect to Capital Copilot with Nango and see data flow in 2 minutes.
+
+<Steps>
+    <Step title="Create the integration">
+    In Nango ([free signup](https://app.nango.dev)), go to [Integrations](https://app.nango.dev/dev/integrations) -> _Configure New Integration_ -> _Capital Copilot_.
+    </Step>
+    <Step title="Authorize Capital Copilot">
+    Go to [Connections](https://app.nango.dev/dev/connections) -> _Add Test Connection_ -> _Authorize_, then log in to Capital Copilot. Later, you'll let your users do the same directly from your app.
+    </Step>
+    <Step title="Call the Capital Copilot API">
+    Capital Copilot exposes a single GraphQL endpoint at `/graphql/`. Let's make your first request (fetch the authenticated user's profile via the OIDC UserInfo endpoint). Replace the placeholders below with your [secret key](https://app.nango.dev/dev/environment-settings), [integration ID](https://app.nango.dev/dev/integrations), and [connection ID](https://app.nango.dev/dev/connections):
+    <Tabs>
+        <Tab title="cURL">
+
+            ```bash
+            curl "https://api.nango.dev/proxy/o/userinfo/" \
+              -H "Authorization: Bearer <NANGO-SECRET-KEY>" \
+              -H "Provider-Config-Key: <INTEGRATION-ID>" \
+              -H "Connection-Id: <CONNECTION-ID>"
+            ```
+
+        </Tab>
+
+        <Tab title="Node">
+
+        Install Nango's backend SDK with `npm i @nangohq/node`. Then run:
+
+        ```typescript
+        import { Nango } from '@nangohq/node';
+
+        const nango = new Nango({ secretKey: '<NANGO-SECRET-KEY>' });
+
+        const res = await nango.get({
+            endpoint: '/o/userinfo/',
+            providerConfigKey: '<INTEGRATION-ID>',
+            connectionId: '<CONNECTION-ID>'
+        });
+
+        console.log(res.data);
+        ```
+        </Tab>
+
+        <Tab title="GraphQL">
+
+        Send a GraphQL query through Nango's proxy:
+
+        ```bash
+        curl "https://api.nango.dev/proxy/graphql/" \
+          -X POST \
+          -H "Authorization: Bearer <NANGO-SECRET-KEY>" \
+          -H "Provider-Config-Key: <INTEGRATION-ID>" \
+          -H "Connection-Id: <CONNECTION-ID>" \
+          -H "Content-Type: application/json" \
+          -d '{"query":"{ __schema { queryType { name } } }"}'
+        ```
+        </Tab>
+
+    </Tabs>
+    Or fetch credentials with the [Node SDK](/reference/sdks/node#get-a-connection-with-credentials) or [API](/reference/api/connection/get).
+
+    ✅ You're connected! Check the [Logs](https://app.nango.dev/dev/logs) tab in Nango to inspect requests.
+    </Step>
+
+    <Step title="Implement Nango in your app">
+        Follow our [Auth implementation guide](/guides/primitives/auth) to integrate Nango in your app.
+
+        To obtain your own production credentials, follow the setup guide linked below.
+    </Step>
+</Steps>
+
+## 📚 Capital Copilot integration guides
+
+Nango-maintained guides for common use cases.
+
+- [How do I link my account?](/api-integrations/capital-copilot/connect)
+Connect your Capital Copilot account using the Connect UI
+
+Official docs: [Capital Copilot GraphQL API documentation](https://capitalcopilot.io/docs/graphql/index.html)
+
+## 🧩 Pre-built syncs & actions for Capital Copilot
+
+Enable them in your dashboard. Extend and customize to fit your needs.
+
+import PreBuiltUseCases from "/snippets/generated/capital-copilot/PreBuiltUseCases.mdx"
+
+<PreBuiltUseCases />
+
+---
+
+## API gotchas
+
+- Capital Copilot exposes a **GraphQL** API at `/graphql/`. Pre-built REST helpers (pagination, sync templates) don't apply — you write GraphQL queries and send them as `POST /graphql/` through Nango's proxy.
+- Authentication uses **OAuth 2.0 with OIDC**. Discovery document is available at `https://api.capitalcopilot.io/.well-known/openid-configuration`. JWKs at `https://api.capitalcopilot.io/.well-known/jwks.json`.
+- Refresh token **rotation is enforced** — Nango handles this automatically, but if you're using the raw credentials, always persist the latest refresh token after every refresh.
+- For local development against the staging API, configure a separate integration pointing at `https://stage-api.capitalcopilot.io` (replace the `proxy.base_url`, `authorization_url`, and `token_url` accordingly).
+- PKCE is required for public clients but optional for confidential clients. Nango registers as a confidential client, so server-side flows work without PKCE; PKCE is still applied when Nango supports it.
+
+<Note>Contribute API gotchas by [editing this page](https://github.com/NangoHQ/nango/tree/master/docs/api-integrations/capital-copilot.mdx)</Note>
